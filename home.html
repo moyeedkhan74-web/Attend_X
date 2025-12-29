@@ -1,0 +1,3131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AttendX - Smart Attendance Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f1f5f9;
+            --bg-hover: #e2e8f0;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-tertiary: #94a3b8;
+            --border-color: #e2e8f0;
+            --accent-primary: #3b82f6;
+            --accent-secondary: #2563eb;
+            --accent-light: rgba(59, 130, 246, 0.1);
+            --accent-gradient: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            --present: #10b981;
+            --present-bg: rgba(16, 185, 129, 0.1);
+            --present-border: rgba(16, 185, 129, 0.3);
+            --absent: #ef4444;
+            --absent-bg: rgba(239, 68, 68, 0.1);
+            --absent-border: rgba(239, 68, 68, 0.3);
+            --halfday: #f59e0b;
+            --halfday-bg: rgba(245, 158, 11, 0.1);
+            --halfday-border: rgba(245, 158, 11, 0.3);
+            --overtime: #8b5cf6;
+            --overtime-bg: rgba(139, 92, 246, 0.1);
+            --overtime-border: rgba(139, 92, 246, 0.3);
+            --holiday: #ec4899;
+            --holiday-bg: rgba(236, 72, 153, 0.1);
+            --holiday-border: rgba(236, 72, 153, 0.3);
+            --weekend: #6b7280;
+            --weekend-bg: rgba(107, 114, 128, 0.08);
+            --weekend-border: rgba(107, 114, 128, 0.2);
+            --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.06);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 20px;
+            --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0a0f1a;
+            --bg-secondary: #111827;
+            --bg-tertiary: #1f2937;
+            --bg-hover: #374151;
+            --text-primary: #f9fafb;
+            --text-secondary: #d1d5db;
+            --text-tertiary: #6b7280;
+            --border-color: #374151;
+            --accent-light: rgba(59, 130, 246, 0.15);
+            --present-bg: rgba(16, 185, 129, 0.15);
+            --absent-bg: rgba(239, 68, 68, 0.15);
+            --halfday-bg: rgba(245, 158, 11, 0.15);
+            --overtime-bg: rgba(139, 92, 246, 0.15);
+            --holiday-bg: rgba(236, 72, 153, 0.15);
+            --weekend-bg: rgba(107, 114, 128, 0.12);
+            --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.2);
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.4);
+            --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            transition: var(--transition);
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb {
+            background: var(--text-tertiary);
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-secondary); }
+
+        .header {
+            background: var(--bg-secondary);
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(12px);
+            background: rgba(var(--bg-secondary), 0.8);
+        }
+
+        [data-theme="light"] .header { background: rgba(255, 255, 255, 0.9); }
+        [data-theme="dark"] .header { background: rgba(17, 24, 39, 0.9); }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0.875rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.625rem;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 38px;
+            height: 38px;
+            background: var(--accent-gradient);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+        .logo-icon svg { width: 22px; height: 22px; color: white; }
+
+        .logo-text {
+            font-size: 1.375rem;
+            font-weight: 800;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: -0.02em;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.625rem;
+        }
+
+        .header-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            color: var(--text-secondary);
+            position: relative;
+        }
+
+        .header-btn:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+            transform: translateY(-1px);
+        }
+
+        .header-btn:active { transform: translateY(0); }
+
+        .header-btn svg { width: 18px; height: 18px; }
+
+        .notification-dot {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 7px;
+            height: 7px;
+            background: var(--absent);
+            border-radius: 50%;
+            border: 2px solid var(--bg-secondary);
+        }
+
+        .user-btn {
+            display: flex;
+            align-items: center;
+            gap: 0.625rem;
+            padding: 0.375rem 0.875rem 0.375rem 0.375rem;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .user-btn:hover { background: var(--bg-hover); }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            background: var(--accent-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.75rem;
+        }
+
+        .user-meta {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .user-name {
+            font-size: 0.875rem;
+            font-weight: 600;
+            display: none;
+        }
+
+        .user-email {
+            font-size: 0.75rem;
+            color: var(--text-tertiary);
+        }
+
+        @media (min-width: 640px) {
+            .user-name { display: block; }
+        }
+
+        .main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1.5rem;
+        }
+
+        @media (min-width: 768px) {
+            .main { padding: 2rem; }
+        }
+
+        .page-header { margin-bottom: 2rem; }
+
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        @media (min-width: 768px) {
+            .page-title { font-size: 2rem; }
+        }
+
+        .page-subtitle {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        .date-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: var(--accent-gradient);
+            color: white;
+            border-radius: var(--radius-md);
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-top: 1rem;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.25);
+        }
+
+        .date-badge svg { width: 16px; height: 16px; }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (min-width: 1024px) {
+            .dashboard { grid-template-columns: 1fr 360px; }
+        }
+
+        .card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+        }
+
+        .card:hover { box-shadow: var(--shadow-md); }
+
+        .card-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .card-title {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .card-title svg {
+            width: 18px;
+            height: 18px;
+            color: var(--accent-primary);
+        }
+
+        .card-body { padding: 1.5rem; }
+
+        .today-status {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1.25rem;
+            background: var(--bg-tertiary);
+            border-radius: var(--radius-lg);
+            margin-bottom: 1.5rem;
+        }
+
+        .status-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .status-icon svg { width: 26px; height: 26px; }
+
+        .status-icon.unmarked {
+            background: var(--bg-hover);
+            color: var(--text-tertiary);
+        }
+
+        .status-icon.present {
+            background: var(--present-bg);
+            color: var(--present);
+        }
+
+        .status-icon.absent {
+            background: var(--absent-bg);
+            color: var(--absent);
+        }
+
+        .status-icon.halfday {
+            background: var(--halfday-bg);
+            color: var(--halfday);
+        }
+
+        .status-icon.overtime {
+            background: var(--overtime-bg);
+            color: var(--overtime);
+        }
+
+        .status-icon.holiday {
+            background: var(--holiday-bg);
+            color: var(--holiday);
+        }
+
+        .status-icon.weekend {
+            background: var(--weekend-bg);
+            color: var(--weekend);
+        }
+
+        .status-info h3 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 0.125rem;
+        }
+
+        .status-info p {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .attendance-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+        }
+
+        @media (min-width: 640px) {
+            .attendance-grid { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        @media (min-width: 768px) {
+            .attendance-grid { grid-template-columns: repeat(5, 1fr); }
+        }
+
+        .attendance-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.625rem;
+            padding: 1.125rem 0.75rem;
+            border-radius: var(--radius-lg);
+            border: 2px solid var(--border-color);
+            background: var(--bg-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .attendance-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .attendance-btn:active { transform: translateY(-1px); }
+
+        .attendance-btn .btn-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .attendance-btn .btn-icon svg { width: 20px; height: 20px; }
+
+        .attendance-btn span {
+            font-size: 0.8125rem;
+            font-weight: 600;
+            position: relative;
+            z-index: 1;
+        }
+
+        .attendance-btn.present .btn-icon {
+            background: var(--present-bg);
+            color: var(--present);
+        }
+        .attendance-btn.present:hover,
+        .attendance-btn.present.active {
+            border-color: var(--present);
+            background: var(--present-bg);
+        }
+        .attendance-btn.present:hover span,
+        .attendance-btn.present.active span {
+            color: var(--present);
+        }
+
+        .attendance-btn.absent .btn-icon {
+            background: var(--absent-bg);
+            color: var(--absent);
+        }
+        .attendance-btn.absent:hover,
+        .attendance-btn.absent.active {
+            border-color: var(--absent);
+            background: var(--absent-bg);
+        }
+        .attendance-btn.absent:hover span,
+        .attendance-btn.absent.active span {
+            color: var(--absent);
+        }
+
+        .attendance-btn.halfday .btn-icon {
+            background: var(--halfday-bg);
+            color: var(--halfday);
+        }
+        .attendance-btn.halfday:hover,
+        .attendance-btn.halfday.active {
+            border-color: var(--halfday);
+            background: var(--halfday-bg);
+        }
+        .attendance-btn.halfday:hover span,
+        .attendance-btn.halfday.active span {
+            color: var(--halfday);
+        }
+
+        .attendance-btn.overtime .btn-icon {
+            background: var(--overtime-bg);
+            color: var(--overtime);
+        }
+        .attendance-btn.overtime:hover,
+        .attendance-btn.overtime.active {
+            border-color: var(--overtime);
+            background: var(--overtime-bg);
+        }
+        .attendance-btn.overtime:hover span,
+        .attendance-btn.overtime.active span {
+            color: var(--overtime);
+        }
+
+        .attendance-btn.holiday .btn-icon {
+            background: var(--holiday-bg);
+            color: var(--holiday);
+        }
+        .attendance-btn.holiday:hover,
+        .attendance-btn.holiday.active {
+            border-color: var(--holiday);
+            background: var(--holiday-bg);
+        }
+        .attendance-btn.holiday:hover span,
+        .attendance-btn.holiday.active span {
+            color: var(--holiday);
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        @media (min-width: 640px) {
+            .stats-row { grid-template-columns: repeat(3, 1fr); }
+        }
+
+        @media (min-width: 768px) {
+            .stats-row { grid-template-columns: repeat(6, 1fr); }
+        }
+
+        .stat-item {
+            padding: 1rem;
+            background: var(--bg-tertiary);
+            border-radius: var(--radius-md);
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .stat-item:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 0.125rem;
+        }
+
+        .stat-value.present { color: var(--present); }
+        .stat-value.absent { color: var(--absent); }
+        .stat-value.halfday { color: var(--halfday); }
+        .stat-value.overtime { color: var(--overtime); }
+        .stat-value.holiday { color: var(--holiday); }
+        .stat-value.weekend { color: var(--weekend); }
+
+        .stat-label {
+            font-size: 0.6875rem;
+            color: var(--text-tertiary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .progress-section { margin-bottom: 1.5rem; }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-label {
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .progress-value {
+            font-size: 0.875rem;
+            font-weight: 700;
+            color: var(--accent-primary);
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--bg-tertiary);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--accent-gradient);
+            border-radius: 4px;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .stats-chart {
+            margin-top: 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .calendar-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.25rem;
+        }
+
+        .calendar-nav {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            transition: var(--transition);
+        }
+
+        .nav-btn:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .nav-btn svg { width: 16px; height: 16px; }
+
+        .month-display {
+            font-size: 1rem;
+            font-weight: 600;
+            min-width: 140px;
+            text-align: center;
+        }
+
+        .today-btn {
+            padding: 0.5rem 0.875rem;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            cursor: pointer;
+            font-size: 0.8125rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: var(--transition);
+        }
+
+        .today-btn:hover {
+            background: var(--accent-primary);
+            color: white;
+            border-color: var(--accent-primary);
+        }
+
+        .calendar-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 2px;
+            margin-bottom: 6px;
+        }
+
+        .weekday {
+            padding: 0.625rem 0;
+            text-align: center;
+            font-size: 0.6875rem;
+            font-weight: 600;
+            color: var(--text-tertiary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .weekday.sunday { color: var(--absent); }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 3px;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            border-radius: var(--radius-md);
+            border: 2px solid transparent;
+            background: var(--bg-tertiary);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            transition: var(--transition);
+            position: relative;
+            min-height: 44px;
+        }
+
+        .calendar-day:hover:not(.empty):not(.future) {
+            border-color: var(--accent-primary);
+            transform: scale(1.08);
+            z-index: 10;
+            box-shadow: var(--shadow-md);
+        }
+
+        .calendar-day.empty {
+            background: transparent;
+            cursor: default;
+        }
+
+        .calendar-day .day-num {
+            font-size: 0.8125rem;
+            font-weight: 600;
+        }
+
+        .calendar-day .day-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            opacity: 0;
+        }
+
+        .calendar-day.today {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+
+        .calendar-day.today .day-num {
+            color: var(--accent-primary);
+            font-weight: 700;
+        }
+
+        .calendar-day.present {
+            background: var(--present-bg);
+            border-color: var(--present-border);
+        }
+        .calendar-day.present .day-dot {
+            background: var(--present);
+            opacity: 1;
+        }
+
+        .calendar-day.absent {
+            background: var(--absent-bg);
+            border-color: var(--absent-border);
+        }
+        .calendar-day.absent .day-dot {
+            background: var(--absent);
+            opacity: 1;
+        }
+
+        .calendar-day.halfday {
+            background: var(--halfday-bg);
+            border-color: var(--halfday-border);
+        }
+        .calendar-day.halfday .day-dot {
+            background: var(--halfday);
+            opacity: 1;
+        }
+
+        .calendar-day.overtime {
+            background: var(--overtime-bg);
+            border-color: var(--overtime-border);
+        }
+        .calendar-day.overtime .day-dot {
+            background: var(--overtime);
+            opacity: 1;
+        }
+
+        .calendar-day.holiday {
+            background: var(--holiday-bg);
+            border-color: var(--holiday-border);
+        }
+        .calendar-day.holiday .day-dot {
+            background: var(--holiday);
+            opacity: 1;
+        }
+
+        .calendar-day.weekend {
+            background: var(--weekend-bg);
+            border-color: var(--weekend-border);
+        }
+        .calendar-day.weekend .day-num { color: var(--weekend); }
+        .calendar-day.weekend .day-dot {
+            background: var(--weekend);
+            opacity: 1;
+        }
+
+        .calendar-day.sunday .day-num { color: var(--weekend); }
+
+        .calendar-day.future {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .calendar-day.future .day-num {
+            color: var(--text-tertiary);
+        }
+
+        .calendar-legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.875rem;
+            margin-top: 1.25rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+            font-size: 0.6875rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .legend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .legend-dot.present { background: var(--present); }
+        .legend-dot.absent { background: var(--absent); }
+        .legend-dot.halfday { background: var(--halfday); }
+        .legend-dot.overtime { background: var(--overtime); }
+        .legend-dot.holiday { background: var(--holiday); }
+        .legend-dot.weekend { background: var(--weekend); }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .info-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.625rem;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 0.875rem;
+            padding: 0.875rem;
+            background: var(--bg-tertiary);
+            border-radius: var(--radius-md);
+            transition: var(--transition);
+        }
+
+        .info-item:hover { background: var(--bg-hover); }
+
+        .info-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: var(--radius-md);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .info-icon .num {
+            font-size: 1rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .info-icon .label {
+            font-size: 0.5rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .info-content h4 {
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 0.125rem;
+        }
+
+        .info-content p {
+            font-size: 0.75rem;
+            color: var(--text-tertiary);
+        }
+
+        .form-group { margin-bottom: 1rem; }
+
+        .form-group label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 0.25rem;
+        }
+
+        .input,
+        .select {
+            width: 100%;
+            padding: 0.6rem 0.75rem;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.875rem;
+            transition: var(--transition);
+        }
+
+        .input:focus,
+        .select:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.4);
+        }
+
+        .form-row {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .form-row .form-group { flex: 1; }
+
+        .radio-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+
+        .radio-option {
+            display: flex;
+            align-items: center;
+            gap: 0.375rem;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+
+        .radio-option input { accent-color: var(--accent-primary); }
+
+        .settings-actions {
+            margin-top: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal {
+            background: var(--bg-secondary);
+            border-radius: var(--radius-xl);
+            width: 100%;
+            max-width: 420px;
+            box-shadow: var(--shadow-xl);
+            transform: scale(0.95) translateY(10px);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .modal-overlay.active .modal {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-sm);
+            border: none;
+            background: var(--bg-tertiary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            transition: var(--transition);
+        }
+
+        .modal-close:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .modal-close svg { width: 16px; height: 16px; }
+
+        .modal-body { padding: 1.5rem; }
+
+        .modal-date {
+            text-align: center;
+            padding: 1.25rem;
+            background: var(--bg-tertiary);
+            border-radius: var(--radius-lg);
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-date .big-day {
+            font-size: 2.5rem;
+            font-weight: 800;
+            line-height: 1;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .modal-date .full-date {
+            font-size: 0.9375rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .modal-date .weekend-badge {
+            display: inline-block;
+            margin-top: 0.5rem;
+            padding: 0.25rem 0.75rem;
+            background: var(--weekend-bg);
+            color: var(--weekend);
+            border-radius: var(--radius-sm);
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .modal-options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.625rem;
+        }
+
+        .modal-option {
+            display: flex;
+            align-items: center;
+            gap: 0.875rem;
+            padding: 0.875rem;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            background: var(--bg-secondary);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .modal-option:hover:not(:disabled) {
+            border-color: var(--text-tertiary);
+            background: var(--bg-tertiary);
+        }
+
+        .modal-option.selected { background: var(--accent-light); }
+
+        .modal-option:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .modal-option .opt-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .modal-option.present .opt-icon {
+            background: var(--present-bg);
+            color: var(--present);
+        }
+        .modal-option.absent .opt-icon {
+            background: var(--absent-bg);
+            color: var(--absent);
+        }
+        .modal-option.halfday .opt-icon {
+            background: var(--halfday-bg);
+            color: var(--halfday);
+        }
+        .modal-option.overtime .opt-icon {
+            background: var(--overtime-bg);
+            color: var(--overtime);
+        }
+        .modal-option.holiday .opt-icon {
+            background: var(--holiday-bg);
+            color: var(--holiday);
+        }
+
+        .modal-option.present.selected {
+            border-color: var(--present);
+            background: var(--present-bg);
+        }
+        .modal-option.absent.selected {
+            border-color: var(--absent);
+            background: var(--absent-bg);
+        }
+        .modal-option.halfday.selected {
+            border-color: var(--halfday);
+            background: var(--halfday-bg);
+        }
+        .modal-option.overtime.selected {
+            border-color: var(--overtime);
+            background: var(--overtime-bg);
+        }
+        .modal-option.holiday.selected {
+            border-color: var(--holiday);
+            background: var(--holiday-bg);
+        }
+
+        .modal-option .opt-icon svg { width: 20px; height: 20px; }
+
+        .modal-option .opt-text { flex: 1; }
+
+        .modal-option .opt-title {
+            font-weight: 600;
+            font-size: 0.9375rem;
+        }
+
+        .modal-option .opt-desc {
+            font-size: 0.75rem;
+            color: var(--text-tertiary);
+        }
+
+        .modal-option .opt-check {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+        }
+
+        .modal-option.selected .opt-check {
+            background: var(--accent-primary);
+            border-color: var(--accent-primary);
+        }
+
+        .modal-option .opt-check svg {
+            width: 12px;
+            height: 12px;
+            color: transparent;
+        }
+
+        .modal-option.selected .opt-check svg { color: white; }
+
+        .modal-footer {
+            padding: 1.25rem 1.5rem;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 0.625rem;
+        }
+
+        .modal-btn {
+            flex: 1;
+            padding: 0.75rem 1.25rem;
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: 0.875rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .modal-btn.secondary {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .modal-btn.secondary:hover { background: var(--bg-hover); }
+
+        .modal-btn.primary {
+            background: var(--accent-gradient);
+            border: none;
+            color: white;
+        }
+
+        .modal-btn.primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.35);
+        }
+
+        .modal-btn.danger {
+            background: var(--absent-bg);
+            border: 1px solid var(--absent);
+            color: var(--absent);
+        }
+
+        .modal-btn.danger:hover {
+            background: var(--absent);
+            color: white;
+        }
+
+        .toast-container {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.625rem;
+            z-index: 1100;
+            max-width: calc(100vw - 3rem);
+        }
+
+        .toast {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.875rem 1rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            min-width: 260px;
+            animation: toastIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateX(100%); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .toast.success { border-left: 4px solid var(--present); }
+        .toast.error { border-left: 4px solid var(--absent); }
+
+        .toast-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .toast.success .toast-icon {
+            background: var(--present-bg);
+            color: var(--present);
+        }
+
+        .toast.error .toast-icon {
+            background: var(--absent-bg);
+            color: var(--absent);
+        }
+
+        .toast-icon svg { width: 16px; height: 16px; }
+
+        .toast-content { flex: 1; min-width: 0; }
+
+        .toast-title {
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .toast-message {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .toast-close {
+            background: none;
+            border: none;
+            color: var(--text-tertiary);
+            cursor: pointer;
+            padding: 4px;
+            display: flex;
+            flex-shrink: 0;
+            transition: var(--transition);
+        }
+
+        .toast-close:hover { color: var(--text-primary); }
+
+        .toast-close svg { width: 14px; height: 14px; }
+
+        .dropdown { position: relative; }
+
+        .dropdown-menu {
+            position: absolute;
+            top: calc(100% + 6px);
+            right: 0;
+            width: 200px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-8px);
+            transition: var(--transition);
+            z-index: 100;
+            overflow: hidden;
+        }
+
+        .dropdown-menu.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 0.625rem;
+            padding: 0.75rem 1rem;
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            cursor: pointer;
+            border: none;
+            background: none;
+            width: 100%;
+            font-family: inherit;
+            transition: var(--transition);
+        }
+
+        .dropdown-item:hover { background: var(--bg-tertiary); }
+
+        .dropdown-item svg {
+            width: 16px;
+            height: 16px;
+            color: var(--text-secondary);
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            background: var(--border-color);
+        }
+
+        .dropdown-item.danger { color: var(--absent); }
+        .dropdown-item.danger svg { color: var(--absent); }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: var(--text-tertiary);
+        }
+
+        .empty-state svg {
+            width: 48px;
+            height: 48px;
+            margin-bottom: 0.75rem;
+            opacity: 0.5;
+        }
+
+        .empty-state p { font-size: 0.875rem; }
+    </style>
+</head>
+<body data-theme="light">
+<header class="header">
+    <div class="header-content">
+        <a href="#" class="logo">
+            <div class="logo-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                    <path d="M2 17l10 5 10-5"/>
+                    <path d="M2 12l10 5 10-5"/>
+                </svg>
+            </div>
+            <span class="logo-text">AttendX</span>
+        </a>
+
+        <div class="header-actions">
+            <button class="header-btn" id="themeToggle" aria-label="Toggle theme">
+                <svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="5"/>
+                    <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+                </svg>
+            </button>
+
+            <button class="header-btn" aria-label="Notifications" id="notificationsBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                    <path d="M13.73 21a2 2 0 01-3.46 0"/>
+                </svg>
+                <span class="notification-dot"></span>
+            </button>
+
+            <div class="dropdown">
+                <button class="user-btn" id="userBtn">
+                    <div class="user-avatar" id="userAvatar">JD</div>
+                    <div class="user-meta">
+                        <span class="user-name" id="userName">John Doe</span>
+                        <span class="user-email" id="userEmail"></span>
+                    </div>
+                </button>
+                <div class="dropdown-menu" id="userDropdown">
+                    <button class="dropdown-item" id="profileBtn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/>
+                            <circle cx="12" cy="7" r="4"/>
+                        </svg>
+                        <span data-i18n="menu_profile">Profile</span>
+                    </button>
+                    <button class="dropdown-item" id="settingsBtn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="3"/>
+                            <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/>
+                        </svg>
+                        <span data-i18n="menu_settings">Settings</span>
+                    </button>
+                    <div class="dropdown-divider"></div>
+                    <button class="dropdown-item danger" id="logoutBtn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/>
+                            <polyline points="16 17 21 12 16 7"/>
+                            <line x1="21" y1="12" x2="9" y2="12"/>
+                        </svg>
+                        <span data-i18n="menu_signout">Sign Out</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main class="main">
+    <div class="page-header">
+        <h1 class="page-title" id="greeting">Good morning, John! 👋</h1>
+        <p class="page-subtitle" data-i18n="subtitle">
+            Track your attendance and manage your schedule efficiently.
+        </p>
+        <div class="date-badge">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                <line x1="16" y1="2" x2="16" y2="6"/>
+                <line x1="8" y1="2" x2="8" y2="6"/>
+                <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+            <span id="todayDisplay">Loading...</span>
+        </div>
+    </div>
+
+    <div class="dashboard">
+        <div class="main-column">
+            <div class="card" style="margin-bottom: 1.5rem;">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 11.08V12a10 10 0 11-5.93-9.14"/>
+                            <polyline points="22 4 12 14.01 9 11.01"/>
+                        </svg>
+                        <span data-i18n="card_mark_attendance">Mark Attendance</span>
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <div class="today-status">
+                        <div class="status-icon unmarked" id="statusIcon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <line x1="12" y1="8" x2="12" y2="12"/>
+                                <line x1="12" y1="16" x2="12.01" y2="16"/>
+                            </svg>
+                        </div>
+                        <div class="status-info">
+                            <h3 id="statusTitle">Not Marked</h3>
+                            <p id="statusDesc">Select your attendance status for today</p>
+                        </div>
+                    </div>
+
+                    <div class="attendance-grid" id="attendanceGrid">
+                        <button class="attendance-btn present" data-status="present">
+                            <div class="btn-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="20 6 9 17 4 12"/>
+                                </svg>
+                            </div>
+                            <span data-i18n="status_present">Present</span>
+                        </button>
+                        <button class="attendance-btn absent" data-status="absent">
+                            <div class="btn-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="18" y1="6" x2="6" y2="18"/>
+                                    <line x1="6" y1="6" x2="18" y2="18"/>
+                                </svg>
+                            </div>
+                            <span data-i18n="status_absent">Absent</span>
+                        </button>
+                        <button class="attendance-btn halfday" data-status="halfday">
+                            <div class="btn-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <path d="M12 2a10 10 0 010 20" fill="currentColor" opacity="0.3"/>
+                                </svg>
+                            </div>
+                            <span data-i18n="status_halfday">Half Day</span>
+                        </button>
+                        <button class="attendance-btn overtime" data-status="overtime">
+                            <div class="btn-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <polyline points="12 6 12 12 16 14"/>
+                                </svg>
+                            </div>
+                            <span data-i18n="status_overtime">Overtime</span>
+                        </button>
+                        <button class="attendance-btn holiday" data-status="holiday">
+                            <div class="btn-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                                </svg>
+                            </div>
+                            <span data-i18n="status_holiday">Holiday</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-bottom: 1.5rem;">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="18" y1="20" x2="18" y2="10"/>
+                            <line x1="12" y1="20" x2="12" y2="4"/>
+                            <line x1="6" y1="20" x2="6" y2="14"/>
+                        </svg>
+                        <span data-i18n="card_monthly_statistics">Monthly Statistics</span>
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <div class="progress-section">
+                        <div class="progress-header">
+                            <span class="progress-label" data-i18n="attendance_rate_label">Attendance Rate</span>
+                            <span class="progress-value" id="attendanceRate">0%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="stats-row">
+                        <div class="stat-item">
+                            <div class="stat-value present" id="statPresent">0</div>
+                            <div class="stat-label" data-i18n="status_present">Present</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value absent" id="statAbsent">0</div>
+                            <div class="stat-label" data-i18n="status_absent">Absent</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value halfday" id="statHalfday">0</div>
+                            <div class="stat-label" data-i18n="status_halfday">Half Day</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value overtime" id="statOvertime">0</div>
+                            <div class="stat-label" data-i18n="status_overtime">Overtime</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value holiday" id="statHoliday">0</div>
+                            <div class="stat-label" data-i18n="stat_holidays">Holidays</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value weekend" id="statWeekend">0</div>
+                            <div class="stat-label" data-i18n="stat_weekends">Weekends</div>
+                        </div>
+                    </div>
+
+                    <div class="stats-chart">
+                        <canvas id="attendancePie" width="220" height="220"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                            <line x1="16" y1="2" x2="16" y2="6"/>
+                            <line x1="8" y1="2" x2="8" y2="6"/>
+                            <line x1="3" y1="10" x2="21" y2="10"/>
+                        </svg>
+                        <span data-i18n="card_attendance_calendar">Attendance Calendar</span>
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <div class="calendar-header">
+                        <div class="calendar-nav">
+                            <button class="nav-btn" id="prevMonth">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="15 18 9 12 15 6"/>
+                                </svg>
+                            </button>
+                            <span class="month-display" id="monthDisplay">January 2025</span>
+                            <button class="nav-btn" id="nextMonth">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="9 18 15 12 9 6"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <button class="today-btn" id="todayBtn" data-i18n="btn_today">Today</button>
+                    </div>
+
+                    <div class="calendar-weekdays">
+                        <div class="weekday sunday" data-i18n-weekday="0">Sun</div>
+                        <div class="weekday" data-i18n-weekday="1">Mon</div>
+                        <div class="weekday" data-i18n-weekday="2">Tue</div>
+                        <div class="weekday" data-i18n-weekday="3">Wed</div>
+                        <div class="weekday" data-i18n-weekday="4">Thu</div>
+                        <div class="weekday" data-i18n-weekday="5">Fri</div>
+                        <div class="weekday" data-i18n-weekday="6">Sat</div>
+                    </div>
+
+                    <div class="calendar-grid" id="calendarGrid"></div>
+
+                    <div class="calendar-legend">
+                        <div class="legend-item">
+                            <span class="legend-dot present"></span>
+                            <span data-i18n="status_present">Present</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-dot absent"></span>
+                            <span data-i18n="status_absent">Absent</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-dot halfday"></span>
+                            <span data-i18n="status_halfday">Half Day</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-dot overtime"></span>
+                            <span data-i18n="status_overtime">Overtime</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-dot holiday"></span>
+                            <span data-i18n="status_holiday">Holiday</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-dot weekend"></span>
+                            <span data-i18n="status_weekend">Weekend</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                        </svg>
+                        <span data-i18n="card_quick_summary">Quick Summary</span>
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <div class="info-list">
+                        <div class="info-item">
+                            <div class="info-icon" style="background: var(--present-bg); color: var(--present);">
+                                <span class="num" id="workingDays">0</span>
+                                <span class="label">Days</span>
+                            </div>
+                            <div class="info-content">
+                                <h4 data-i18n="info_working_days_title">Working Days</h4>
+                                <p data-i18n="info_working_days_sub">This month</p>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-icon" style="background: var(--weekend-bg); color: var(--weekend);">
+                                <span class="num" id="sundayCount">0</span>
+                                <span class="label">Days</span>
+                            </div>
+                            <div class="info-content">
+                                <h4 data-i18n="info_sundays_title">Sundays (Weekends)</h4>
+                                <p data-i18n="info_sundays_sub">Auto-marked</p>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-icon" style="background: var(--holiday-bg); color: var(--holiday);">
+                                <span class="num" id="holidayCount">0</span>
+                                <span class="label">Days</span>
+                            </div>
+                            <div class="info-content">
+                                <h4 data-i18n="info_marked_holidays_title">Marked Holidays</h4>
+                                <p data-i18n="info_marked_holidays_sub">User marked</p>
+                            </div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-icon" style="background: var(--accent-light); color: var(--accent-primary);">
+                                <span class="num" id="daysRemaining">0</span>
+                                <span class="label">Days</span>
+                            </div>
+                            <div class="info-content">
+                                <h4 data-i18n="info_days_remaining_title">Days Remaining</h4>
+                                <p data-i18n="info_days_remaining_sub">In this month</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <polyline points="12 6 12 12 16 14"/>
+                        </svg>
+                        <span data-i18n="card_recent_activity">Recent Activity</span>
+                    </h2>
+                </div>
+                <div class="card-body">
+                    <div class="info-list" id="activityList">
+                        <div class="empty-state">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <path d="M8 12h8"/>
+                            </svg>
+                            <p data-i18n="activity_empty">No recent activity</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Attendance Modal -->
+<div class="modal-overlay" id="modal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 class="modal-title" data-i18n="modal_edit_attendance">Edit Attendance</h3>
+            <button class="modal-close" id="modalClose">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="modal-date">
+                <div class="big-day" id="modalDay">15</div>
+                <div class="full-date" id="modalFullDate">Wednesday, January 15, 2025</div>
+                <div class="weekend-badge" id="weekendBadge" style="display: none;">Weekend (Sunday)</div>
+            </div>
+            <div class="modal-options" id="modalOptions">
+                <button class="modal-option present" data-status="present">
+                    <div class="opt-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="20 6 9 17 4 12"/>
+                        </svg>
+                    </div>
+                    <div class="opt-text">
+                        <div class="opt-title" data-i18n="status_present">Present</div>
+                        <div class="opt-desc" data-i18n="status_present_desc">Full day attendance</div>
+                    </div>
+                    <div class="opt-check">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="20 6 9 17 4 12"/>
+                        </svg>
+                    </div>
+                </button>
+                <button class="modal-option absent" data-status="absent">
+                    <div class="opt-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="18" y1="6" x2="6" y2="18"/>
+                            <line x1="6" y1="6" x2="18" y2="18"/>
+                        </svg>
+                    </div>
+                    <div class="opt-text">
+                        <div class="opt-title" data-i18n="status_absent">Absent</div>
+                        <div class="opt-desc" data-i18n="status_absent_desc">Did not attend</div>
+                    </div>
+                    <div class="opt-check">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="20 6 9 17 4 12"/>
+                        </svg>
+                    </div>
+                </button>
+                <button class="modal-option halfday" data-status="halfday">
+                    <div class="opt-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M12 2a10 10 0 010 20" fill="currentColor" opacity="0.3"/>
+                        </svg>
+                    </div>
+                    <div class="opt-text">
+                        <div class="opt-title" data-i18n="status_halfday">Half Day</div>
+                        <div class="opt-desc" data-i18n="status_halfday_desc">Worked half day</div>
+                    </div>
+                    <div class="opt-check">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="20 6 9 17 4 12"/>
+                        </svg>
+                    </div>
+                </button>
+                <button class="modal-option overtime" data-status="overtime">
+                    <div class="opt-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <polyline points="12 6 12 12 16 14"/>
+                        </svg>
+                    </div>
+                    <div class="opt-text">
+                        <div class="opt-title" data-i18n="status_overtime">Overtime</div>
+                        <div class="opt-desc" data-i18n="status_overtime_desc">Worked extra hours</div>
+                    </div>
+                    <div class="opt-check">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="20 6 9 17 4 12"/>
+                        </svg>
+                    </div>
+                </button>
+                <button class="modal-option holiday" data-status="holiday">
+                    <div class="opt-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                        </svg>
+                    </div>
+                    <div class="opt-text">
+                        <div class="opt-title" data-i18n="status_holiday">Holiday</div>
+                        <div class="opt-desc" data-i18n="status_holiday_desc">Mark as holiday</div>
+                    </div>
+                    <div class="opt-check">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="20 6 9 17 4 12"/>
+                        </svg>
+                    </div>
+                </button>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="modal-btn secondary" id="modalCancel" data-i18n="btn_cancel">Cancel</button>
+            <button class="modal-btn danger" id="modalClear" style="display: none;" data-i18n="btn_clear">Clear</button>
+            <button class="modal-btn primary" id="modalSave" data-i18n="btn_save">Save</button>
+        </div>
+    </div>
+</div>
+
+<!-- Profile Modal -->
+<div class="modal-overlay" id="profileModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 class="modal-title" data-i18n="profile_title">Profile</h3>
+            <button class="modal-close" id="profileModalClose">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label for="profileName" data-i18n="profile_name_label">Name</label>
+                <input class="input" type="text" id="profileName" placeholder="Enter your full name" data-i18n-placeholder="profile_name_placeholder">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="profileClass" data-i18n="profile_class_label">Class</label>
+                    <input class="input" type="text" id="profileClass" placeholder="e.g. 10A" data-i18n-placeholder="profile_class_placeholder">
+                </div>
+                <div class="form-group">
+                    <label for="profileAge" data-i18n="profile_age_label">Age</label>
+                    <input class="input" type="number" id="profileAge" min="1" max="120" placeholder="Age" data-i18n-placeholder="profile_age_placeholder">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="profileEmail">Email</label>
+                <input class="input" type="email" id="profileEmail" disabled>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="modal-btn secondary" id="profileModalCancel" data-i18n="btn_cancel">Cancel</button>
+            <button class="modal-btn primary" id="profileModalSave" data-i18n="btn_save">Save</button>
+        </div>
+    </div>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal-overlay" id="settingsModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3 class="modal-title" data-i18n="settings_title">Settings</h3>
+            <button class="modal-close" id="settingsModalClose">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label data-i18n="settings_language">Language</label>
+                <div class="radio-row">
+                    <label class="radio-option">
+                        <input type="radio" name="langOption" value="en">
+                        <span data-i18n="lang_english">English</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="langOption" value="es">
+                        <span data-i18n="lang_spanish">Spanish</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="langOption" value="hi">
+                        <span data-i18n="lang_hindi">Hindi</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label data-i18n="settings_theme">Theme</label>
+                <div class="radio-row">
+                    <label class="radio-option">
+                        <input type="radio" name="themeOption" value="light">
+                        <span data-i18n="theme_light">Light</span>
+                    </label>
+                    <label class="radio-option">
+                        <input type="radio" name="themeOption" value="dark">
+                        <span data-i18n="theme_dark">Dark</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="settings-actions">
+                <button type="button" class="modal-btn danger" id="clearAttendanceBtn" data-i18n="settings_clear_attendance">
+                    Clear attendance data
+                </button>
+                <button type="button" class="modal-btn secondary" id="clearActivityBtn" data-i18n="settings_clear_activity">
+                    Clear recent activity
+                </button>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="modal-btn secondary" id="settingsModalCancel" data-i18n="settings_btn_close">Close</button>
+            <button class="modal-btn primary" id="settingsModalSave" data-i18n="settings_btn_save">Save</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Firebase SDKs (compat) -->
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-analytics-compat.js"></script>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyCirDb-ct8pKqNxgYbtWzbiEF7a9Q8Kfr4",
+    authDomain: "attendx-xd45.firebaseapp.com",
+    projectId: "attendx-xd45",
+    storageBucket: "attendx-xd45.firebasestorage.app",
+    messagingSenderId: "905479883850",
+    appId: "1:905479883850:web:6625720981ab4563086ab3",
+    measurementId: "G-4DHF8732QT"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const db   = firebase.firestore();
+  const analytics = firebase.analytics();
+</script>
+
+<script>
+    let currentDate = new Date();
+    let selectedDate = null;
+    let selectedStatus = null;
+    let attendanceData = {};
+    let recentActivity = [];
+    let currentLanguage = 'en';
+
+    let userProfile = {
+        name: 'John Doe',
+        className: '10A',
+        age: '',
+        email: '',
+        uid: null
+    };
+
+    let profileRequired = false;
+
+    const I18N = {
+        en: {
+            subtitle: "Track your attendance and manage your schedule efficiently.",
+            card_mark_attendance: "Mark Attendance",
+            card_monthly_statistics: "Monthly Statistics",
+            card_attendance_calendar: "Attendance Calendar",
+            card_quick_summary: "Quick Summary",
+            card_recent_activity: "Recent Activity",
+            status_present: "Present",
+            status_absent: "Absent",
+            status_halfday: "Half Day",
+            status_overtime: "Overtime",
+            status_holiday: "Holiday",
+            status_weekend: "Weekend",
+            status_present_desc: "Full day attendance",
+            status_absent_desc: "Did not attend",
+            status_halfday_desc: "Worked half day",
+            status_overtime_desc: "Worked extra hours",
+            status_holiday_desc: "Marked as holiday",
+            status_weekend_desc: "Sunday - Day off",
+            not_marked_title: "Not Marked",
+            not_marked_desc: "Select your attendance status for today",
+            attendance_rate_label: "Attendance Rate",
+            stat_holidays: "Holidays",
+            stat_weekends: "Weekends",
+            info_working_days_title: "Working Days",
+            info_working_days_sub: "This month",
+            info_sundays_title: "Sundays (Weekends)",
+            info_sundays_sub: "Auto-marked",
+            info_marked_holidays_title: "Marked Holidays",
+            info_marked_holidays_sub: "User marked",
+            info_days_remaining_title: "Days Remaining",
+            info_days_remaining_sub: "In this month",
+            activity_empty: "No recent activity",
+            modal_edit_attendance: "Edit Attendance",
+            btn_cancel: "Cancel",
+            btn_clear: "Clear",
+            btn_save: "Save",
+            btn_close: "Close",
+            btn_today: "Today",
+            settings_title: "Settings",
+            settings_theme: "Theme",
+            settings_language: "Language",
+            theme_light: "Light",
+            theme_dark: "Dark",
+            settings_clear_attendance: "Clear attendance data",
+            settings_clear_activity: "Clear recent activity",
+            toast_logout_success: "Signed out successfully",
+            toast_profile_updated: "Profile updated",
+            toast_settings_updated: "Settings updated",
+            toast_attendance_cleared: "All attendance data cleared",
+            toast_activity_cleared: "Recent activity cleared",
+            toast_marked_prefix: "Marked as ",
+            toast_attendance_cleared_single: "Attendance cleared",
+            toast_no_notifications: "You have no new notifications",
+            toast_select_status: "Please select a status",
+            toast_success_title: "Success",
+            toast_error_title: "Error",
+            menu_profile: "Profile",
+            menu_settings: "Settings",
+            menu_signout: "Sign Out",
+            profile_title: "Profile",
+            profile_name_label: "Name",
+            profile_class_label: "Class",
+            profile_age_label: "Age",
+            profile_name_placeholder: "Enter your full name",
+            profile_class_placeholder: "e.g. 10A",
+            profile_age_placeholder: "Age",
+            settings_btn_close: "Close",
+            settings_btn_save: "Save",
+            label_at: "at",
+            confirm_clear_attendance: "Clear all attendance data for all months?",
+            confirm_clear_activity: "Clear recent activity?",
+            lang_english: "English",
+            lang_spanish: "Spanish",
+            lang_hindi: "Hindi",
+            greeting_morning: "Good morning",
+            greeting_afternoon: "Good afternoon",
+            greeting_evening: "Good evening"
+        },
+        es: {
+            subtitle: "Controla tu asistencia y gestiona tu horario de forma eficiente.",
+            card_mark_attendance: "Marcar asistencia",
+            card_monthly_statistics: "Estadísticas mensuales",
+            card_attendance_calendar: "Calendario de asistencia",
+            card_quick_summary: "Resumen rápido",
+            card_recent_activity: "Actividad reciente",
+            status_present: "Presente",
+            status_absent: "Ausente",
+            status_halfday: "Medio día",
+            status_overtime: "Horas extra",
+            status_holiday: "Festivo",
+            status_weekend: "Fin de semana",
+            status_present_desc: "Asistencia todo el día",
+            status_absent_desc: "No asistió",
+            status_halfday_desc: "Trabajó medio día",
+            status_overtime_desc: "Trabajó horas extra",
+            status_holiday_desc: "Marcado como festivo",
+            status_weekend_desc: "Domingo - Día libre",
+            not_marked_title: "Sin marcar",
+            not_marked_desc: "Selecciona tu estado de asistencia para hoy",
+            attendance_rate_label: "Tasa de asistencia",
+            stat_holidays: "Festivos",
+            stat_weekends: "Fines de semana",
+            info_working_days_title: "Días laborables",
+            info_working_days_sub: "Este mes",
+            info_sundays_title: "Domingos (fines de semana)",
+            info_sundays_sub: "Marcado automáticamente",
+            info_marked_holidays_title: "Festivos marcados",
+            info_marked_holidays_sub: "Marcados por el usuario",
+            info_days_remaining_title: "Días restantes",
+            info_days_remaining_sub: "En este mes",
+            activity_empty: "Sin actividad reciente",
+            modal_edit_attendance: "Editar asistencia",
+            btn_cancel: "Cancelar",
+            btn_clear: "Borrar",
+            btn_save: "Guardar",
+            btn_close: "Cerrar",
+            btn_today: "Hoy",
+            settings_title: "Configuración",
+            settings_theme: "Tema",
+            settings_language: "Idioma",
+            theme_light: "Claro",
+            theme_dark: "Oscuro",
+            settings_clear_attendance: "Borrar datos de asistencia",
+            settings_clear_activity: "Borrar actividad reciente",
+            toast_logout_success: "Sesión cerrada correctamente",
+            toast_profile_updated: "Perfil actualizado",
+            toast_settings_updated: "Configuración actualizada",
+            toast_attendance_cleared: "Todos los datos de asistencia borrados",
+            toast_activity_cleared: "Actividad reciente borrada",
+            toast_marked_prefix: "Marcado como ",
+            toast_attendance_cleared_single: "Asistencia borrada",
+            toast_no_notifications: "No tienes notificaciones nuevas",
+            toast_select_status: "Por favor selecciona un estado",
+            toast_success_title: "Éxito",
+            toast_error_title: "Error",
+            menu_profile: "Perfil",
+            menu_settings: "Configuración",
+            menu_signout: "Cerrar sesión",
+            profile_title: "Perfil",
+            profile_name_label: "Nombre",
+            profile_class_label: "Clase",
+            profile_age_label: "Edad",
+            profile_name_placeholder: "Introduce tu nombre completo",
+            profile_class_placeholder: "p.ej. 10A",
+            profile_age_placeholder: "Edad",
+            settings_btn_close: "Cerrar",
+            settings_btn_save: "Guardar",
+            label_at: "a las",
+            confirm_clear_attendance: "¿Borrar todos los datos de asistencia de todos los meses?",
+            confirm_clear_activity: "¿Borrar la actividad reciente?",
+            lang_english: "Inglés",
+            lang_spanish: "Español",
+            lang_hindi: "Hindi",
+            greeting_morning: "Buenos días",
+            greeting_afternoon: "Buenas tardes",
+            greeting_evening: "Buenas noches"
+        },
+        hi: {
+            subtitle: "अपनी उपस्थिति ट्रैक करें और अपना शेड्यूल आसानी से मैनेज करें।",
+            card_mark_attendance: "हाज़िरी दर्ज करें",
+            card_monthly_statistics: "मासिक आँकड़े",
+            card_attendance_calendar: "हाज़िरी कैलेंडर",
+            card_quick_summary: "त्वरित सारांश",
+            card_recent_activity: "हाल की गतिविधि",
+            status_present: "उपस्थित",
+            status_absent: "अनुपस्थित",
+            status_halfday: "आधा दिन",
+            status_overtime: "अतिरिक्त समय",
+            status_holiday: "छुट्टी",
+            status_weekend: "सप्ताहांत",
+            status_present_desc: "पूरा दिन उपस्थित",
+            status_absent_desc: "उपस्थित नहीं",
+            status_halfday_desc: "आधा दिन काम किया",
+            status_overtime_desc: "अतिरिक्त समय काम किया",
+            status_holiday_desc: "छुट्टी के रूप में चिह्नित",
+            status_weekend_desc: "रविवार - अवकाश",
+            not_marked_title: "नहीं दर्ज",
+            not_marked_desc: "आज की अपनी हाज़िरी स्थिति चुनें",
+            attendance_rate_label: "उपस्थिति प्रतिशत",
+            stat_holidays: "छुट्टियाँ",
+            stat_weekends: "सप्ताहांत",
+            info_working_days_title: "कार्य दिवस",
+            info_working_days_sub: "इस महीने",
+            info_sundays_title: "रविवार (सप्ताहांत)",
+            info_sundays_sub: "स्वतः चिह्नित",
+            info_marked_holidays_title: "चिह्नित छुट्टियाँ",
+            info_marked_holidays_sub: "उपयोगकर्ता द्वारा चिह्नित",
+            info_days_remaining_title: "शेष दिन",
+            info_days_remaining_sub: "इस महीने में",
+            activity_empty: "कोई हाल की गतिविधि नहीं",
+            modal_edit_attendance: "हाज़िरी बदलें",
+            btn_cancel: "रद्द करें",
+            btn_clear: "साफ़ करें",
+            btn_save: "सहेजें",
+            btn_close: "बंद करें",
+            btn_today: "आज",
+            settings_title: "सेटिंग्स",
+            settings_theme: "थीम",
+            settings_language: "भाषा",
+            theme_light: "हल्की",
+            theme_dark: "गहरी",
+            settings_clear_attendance: "उपस्थिति डेटा साफ़ करें",
+            settings_clear_activity: "हाल की गतिविधि साफ़ करें",
+            toast_logout_success: "सफलतापूर्वक लॉग आउट हो गए",
+            toast_profile_updated: "प्रोफ़ाइल अपडेट हुई",
+            toast_settings_updated: "सेटिंग्स अपडेट हुई",
+            toast_attendance_cleared: "सभी उपस्थिति डेटा साफ़ किए गए",
+            toast_activity_cleared: "हाल की गतिविधि साफ़ की गई",
+            toast_marked_prefix: "इस रूप में दर्ज: ",
+            toast_attendance_cleared_single: "हाज़िरी साफ़ की गई",
+            toast_no_notifications: "कोई नई सूचनाएँ नहीं हैं",
+            toast_select_status: "कृपया कोई एक स्थिति चुनें",
+            toast_success_title: "सफल",
+            toast_error_title: "त्रुटि",
+            menu_profile: "प्रोफ़ाइल",
+            menu_settings: "सेटिंग्स",
+            menu_signout: "लॉग आउट",
+            profile_title: "प्रोफ़ाइल",
+            profile_name_label: "नाम",
+            profile_class_label: "कक्षा",
+            profile_age_label: "उम्र",
+            profile_name_placeholder: "अपना पूरा नाम लिखें",
+            profile_class_placeholder: "जैसे 10A",
+            profile_age_placeholder: "उम्र",
+            settings_btn_close: "बंद करें",
+            settings_btn_save: "सहेजें",
+            label_at: "पर",
+            confirm_clear_attendance: "सभी महीनों के सभी उपस्थिति डेटा साफ़ करें?",
+            confirm_clear_activity: "हाल की गतिविधि साफ़ करें?",
+            lang_english: "अंग्रेज़ी",
+            lang_spanish: "स्पैनिश",
+            lang_hindi: "हिंदी",
+            greeting_morning: "सुप्रभात",
+            greeting_afternoon: "नमस्कार",
+            greeting_evening: "शुभ संध्या"
+        }
+    };
+
+    const MONTHS_BY_LANG = {
+        en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
+        es: ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"],
+        hi: ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"]
+    };
+
+    const MONTHS_SHORT_BY_LANG = {
+        en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+        es: ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"],
+        hi: ["जन", "फर", "मार्च", "अप्रै", "मई", "जून", "जुल", "अग", "सित", "अक्टू", "नव", "दिस"]
+    };
+
+    const DAYS_BY_LANG = {
+        en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+        es: ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"],
+        hi: ["रविवार", "सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार"]
+    };
+
+    const WEEKDAYS_SHORT_BY_LANG = {
+        en: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+        es: ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"],
+        hi: ["रवि", "सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि"]
+    };
+
+    function t(key) {
+        const langPack = I18N[currentLanguage] || I18N.en;
+        return (langPack && langPack[key]) || (I18N.en && I18N.en[key]) || key;
+    }
+
+    function getMonthName(index) {
+        return (MONTHS_BY_LANG[currentLanguage] || MONTHS_BY_LANG.en)[index];
+    }
+
+    function getMonthShortName(index) {
+        return (MONTHS_SHORT_BY_LANG[currentLanguage] || MONTHS_SHORT_BY_LANG.en)[index];
+    }
+
+    function getDayName(index) {
+        return (DAYS_BY_LANG[currentLanguage] || DAYS_BY_LANG.en)[index];
+    }
+
+    function applyLanguage() {
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.dataset.i18n;
+            el.textContent = t(key);
+        });
+        document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+            const key = el.dataset.i18nPlaceholder;
+            el.placeholder = t(key);
+        });
+        document.querySelectorAll('[data-i18n-weekday]').forEach(el => {
+            const idx = parseInt(el.dataset.i18nWeekday, 10);
+            const labels = WEEKDAYS_SHORT_BY_LANG[currentLanguage] || WEEKDAYS_SHORT_BY_LANG.en;
+            el.textContent = labels[idx];
+        });
+    }
+
+    let STATUS_INFO = {};
+    function updateStatusInfoForLanguage(lang) {
+        const L = I18N[lang] || I18N.en;
+        STATUS_INFO = {
+            present: { title: L.status_present, desc: L.status_present_desc, icon: '<polyline points="20 6 9 17 4 12"/>' },
+            absent: { title: L.status_absent, desc: L.status_absent_desc, icon: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>' },
+            halfday: { title: L.status_halfday, desc: L.status_halfday_desc, icon: '<circle cx="12" cy="12" r="10"/><path d="M12 2a10 10 0 010 20"/>' },
+            overtime: { title: L.status_overtime, desc: L.status_overtime_desc, icon: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>' },
+            holiday: { title: L.status_holiday, desc: L.status_holiday_desc, icon: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>' },
+            weekend: { title: L.status_weekend, desc: L.status_weekend_desc, icon: '<circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/>' }
+        };
+    }
+
+    const $ = id => document.getElementById(id);
+    const themeToggle = $('themeToggle');
+    const calendarGrid = $('calendarGrid');
+    const monthDisplay = $('monthDisplay');
+    const modal = $('modal');
+    const modalOptions = $('modalOptions');
+    const userBtn = $('userBtn');
+    const userDropdown = $('userDropdown');
+    const profileModal = $('profileModal');
+    const settingsModal = $('settingsModal');
+
+    function formatDateKey(date) {
+        return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    }
+
+    function formatFullDate(date) {
+        return `${getDayName(date.getDay())}, ${getMonthName(date.getMonth())} ${date.getDate()}, ${date.getFullYear()}`;
+    }
+
+    function getGreeting() {
+        const hour = new Date().getHours();
+        if (hour < 12) return t('greeting_morning');
+        if (hour < 17) return t('greeting_afternoon');
+        return t('greeting_evening');
+    }
+
+    function isSunday(date) { return date.getDay() === 0; }
+
+    function getCSSVar(name) {
+        return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function updateThemeIcon(theme) {
+        themeToggle.innerHTML = theme === 'dark'
+            ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>'
+            : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>';
+    }
+
+    function setTheme(theme) {
+        document.body.setAttribute('data-theme', theme);
+        localStorage.setItem('theme', theme);
+        updateThemeIcon(theme);
+    }
+
+    function initTheme() {
+        const saved = localStorage.getItem('theme') || 'light';
+        setTheme(saved);
+    }
+
+    themeToggle.addEventListener('click', () => {
+        const current = document.body.getAttribute('data-theme') || 'light';
+        const next = current === 'dark' ? 'light' : 'dark';
+        setTheme(next);
+    });
+
+    function saveProfile() {
+        localStorage.setItem('userProfile', JSON.stringify(userProfile));
+        if (auth.currentUser) {
+            db.collection('users').doc(auth.currentUser.uid).set({
+                profile: {
+                    name: userProfile.name,
+                    className: userProfile.className,
+                    age: userProfile.age,
+                    email: userProfile.email
+                }
+            }, { merge: true }).catch(console.error);
+        }
+    }
+
+    function updateProfileUI() {
+        const fullName = userProfile.name || 'User';
+        $('userName').textContent = fullName;
+        const parts = fullName.split(' ').filter(Boolean);
+        const initials = parts.slice(0, 2).map(p => p[0].toUpperCase()).join('');
+        $('userAvatar').textContent = initials || 'U';
+        const firstName = parts[0] || 'User';
+        $('greeting').textContent = `${getGreeting()}, ${firstName}! 👋`;
+
+        const emailSpan = $('userEmail');
+        if (emailSpan) {
+            if (userProfile.email) {
+                emailSpan.textContent = userProfile.email;
+                emailSpan.style.display = 'block';
+            } else {
+                emailSpan.style.display = 'none';
+            }
+        }
+        const profileEmail = $('profileEmail');
+        if (profileEmail) profileEmail.value = userProfile.email || '';
+    }
+
+    function setLanguage(lang) {
+        currentLanguage = lang || 'en';
+        localStorage.setItem('language', currentLanguage);
+        updateStatusInfoForLanguage(currentLanguage);
+        applyLanguage();
+        updateProfileUI();
+        $('todayDisplay').textContent = formatFullDate(new Date());
+        generateCalendar();
+        updateTodayStatus();
+        renderActivity();
+    }
+
+    userBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        userDropdown.classList.toggle('active');
+    });
+    document.addEventListener('click', () => userDropdown.classList.remove('active'));
+
+    $('logoutBtn').addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        localStorage.clear();
+        auth.signOut().finally(() => {
+            window.location.replace('index.html');
+        });
+    });
+
+    $('profileBtn').addEventListener('click', e => {
+        e.stopPropagation();
+        userDropdown.classList.remove('active');
+        openProfileModal(false);
+    });
+
+    $('settingsBtn').addEventListener('click', e => {
+        e.stopPropagation();
+        userDropdown.classList.remove('active');
+        openSettingsModal();
+    });
+
+    $('notificationsBtn').addEventListener('click', () => {
+        showToast(t('toast_no_notifications'), 'success');
+    });
+
+    function generateCalendar() {
+        const year = currentDate.getFullYear();
+        const month = currentDate.getMonth();
+        const firstDay = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const today = new Date();
+        const todayMid = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+
+        monthDisplay.textContent = `${getMonthName(month)} ${year}`;
+        calendarGrid.innerHTML = '';
+
+        for (let i = 0; i < firstDay; i++) {
+            calendarGrid.innerHTML += '<div class="calendar-day empty"></div>';
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+            const date = new Date(year, month, day);
+            const dateMid = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+            const dateKey = formatDateKey(date);
+            const isToday = dateMid.getTime() === todayMid.getTime();
+            const sunday = isSunday(date);
+            const status = attendanceData[dateKey];
+            const isFuture = dateMid > todayMid;
+
+            let classes = ['calendar-day'];
+            if (isToday) classes.push('today');
+            if (sunday) classes.push('sunday', 'weekend');
+            if (status) classes.push(status);
+            if (isFuture) classes.push('future');
+
+            const dayEl = document.createElement('div');
+            dayEl.className = classes.join(' ');
+            dayEl.innerHTML = `<span class="day-num">${day}</span><span class="day-dot"></span>`;
+
+            if (!isFuture) {
+                dayEl.addEventListener('click', () => openModal(date));
+            }
+            calendarGrid.appendChild(dayEl);
+        }
+
+        updateStats();
+        updateSummary();
+    }
+
+    function renderPieChart(stats, attendanceRate) {
+        const canvas = $('attendancePie');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+
+        const keys = ['present', 'absent', 'halfday', 'overtime', 'holiday'];
+        const weights = {
+            present: stats.present,
+            absent: stats.absent,
+            halfday: stats.halfday * 0.5,
+            overtime: stats.overtime,
+            holiday: stats.holiday
+        };
+        const values = keys.map(k => weights[k]);
+        const total = values.reduce((a, b) => a + b, 0);
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const centerX = canvas.width / 2;
+        const centerY = canvas.height / 2;
+        const radius = Math.min(canvas.width, canvas.height) / 2 - 10;
+
+        const colors = {
+            present: getCSSVar('--present'),
+            absent: getCSSVar('--absent'),
+            halfday: getCSSVar('--halfday'),
+            overtime: getCSSVar('--overtime'),
+            holiday: getCSSVar('--holiday')
+        };
+
+        if (total > 0) {
+            let startAngle = -Math.PI / 2;
+            keys.forEach(key => {
+                const val = weights[key];
+                if (val <= 0) return;
+
+                const sliceAngle = (val / total) * Math.PI * 2;
+                const endAngle = startAngle + sliceAngle;
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+                ctx.closePath();
+                ctx.fillStyle = colors[key] || '#ccc';
+                ctx.shadowColor = 'rgba(15, 23, 42, 0.15)';
+                ctx.shadowBlur = 8;
+                ctx.shadowOffsetX = 2;
+                ctx.shadowOffsetY = 4;
+                ctx.fill();
+                ctx.restore();
+
+                const midAngle = startAngle + sliceAngle / 2;
+                const labelRadius = radius * 0.78;
+                const lx = centerX + labelRadius * Math.cos(midAngle);
+                const ly = centerY + labelRadius * Math.sin(midAngle);
+                const perc = Math.round((val / total) * 100);
+
+                if (perc >= 7) {
+                    ctx.fillStyle = colors[key];
+                    ctx.font = '10px Inter, system-ui, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(perc + '%', lx, ly);
+                }
+
+                startAngle = endAngle;
+            });
+        } else {
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+            ctx.fillStyle = getCSSVar('--bg-tertiary');
+            ctx.fill();
+        }
+
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, radius * 0.6, 0, 2 * Math.PI);
+        ctx.fillStyle = getCSSVar('--bg-secondary');
+        ctx.fill();
+
+        const rateText = isNaN(attendanceRate) ? '0%' : attendanceRate + '%';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = getCSSVar('--accent-primary') || '#3b82f6';
+        ctx.font = 'bold 20px Inter, system-ui, sans-serif';
+        ctx.fillText(rateText, centerX, centerY - 2);
+
+        ctx.fillStyle = getCSSVar('--text-secondary') || '#6b7280';
+        ctx.font = '10px Inter, system-ui, sans-serif';
+        ctx.fillText(t('attendance_rate_label'), centerX, centerY + 14);
+    }
+
+    function updateStats() {
+        const year = currentDate.getFullYear();
+        const month = currentDate.getMonth();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const today = new Date();
+        const todayMid = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+
+        let stats = { present: 0, absent: 0, halfday: 0, overtime: 0, holiday: 0, weekend: 0 };
+        let workingDays = 0;
+
+        for (let day = 1; day <= daysInMonth; day++) {
+            const date = new Date(year, month, day);
+            const dateMid = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+            if (dateMid > todayMid) continue;
+
+            const dateKey = formatDateKey(date);
+            const status = attendanceData[dateKey];
+            const sunday = isSunday(date);
+
+            if (sunday && !status) {
+                stats.weekend++;
+            }
+
+            if (status && stats[status] !== undefined) {
+                stats[status]++;
+            }
+
+            // Holidays do NOT count as working days
+            if (!sunday && status !== 'holiday') {
+                workingDays++;
+            }
+        }
+
+        $('statPresent').textContent = stats.present;
+        $('statAbsent').textContent = stats.absent;
+        $('statHalfday').textContent = stats.halfday;
+        $('statOvertime').textContent = stats.overtime;
+        $('statHoliday').textContent = stats.holiday;
+        $('statWeekend').textContent = stats.weekend;
+
+        const effective = stats.present + stats.overtime + (stats.halfday * 0.5);
+        const rate = workingDays > 0 ? Math.round((effective / workingDays) * 100) : 0;
+
+        $('attendanceRate').textContent = `${rate}%`;
+        $('progressFill').style.width = `${rate}%`;
+
+        renderPieChart(stats, rate);
+    }
+
+    function updateSummary() {
+        const year = currentDate.getFullYear();
+        const month = currentDate.getMonth();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const today = new Date();
+        const todayMid = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+
+        let sundays = 0, holidays = 0, workingDays = 0;
+
+        for (let day = 1; day <= daysInMonth; day++) {
+            const date = new Date(year, month, day);
+            const dateMid = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+            const dateKey = formatDateKey(date);
+            const status = attendanceData[dateKey];
+
+            if (isSunday(date)) {
+                sundays++;
+            } else {
+                // Every non-Sunday is a "working day"
+                workingDays++;
+                if (status === 'holiday') {
+                    holidays++;
+                }
+            }
+        }
+
+        const daysRemaining = (today.getMonth() === month && today.getFullYear() === year)
+            ? daysInMonth - todayMid.getDate()
+            : daysInMonth;
+
+        $('workingDays').textContent = workingDays;
+        $('sundayCount').textContent = sundays;
+        $('holidayCount').textContent = holidays;
+        $('daysRemaining').textContent = Math.max(0, daysRemaining);
+    }
+
+    function updateTodayStatus() {
+        const today = new Date();
+        const todayMid = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        const dateKey = formatDateKey(todayMid);
+        const status = attendanceData[dateKey];
+        const sunday = isSunday(todayMid);
+
+        const icon = $('statusIcon');
+        const title = $('statusTitle');
+        const desc = $('statusDesc');
+
+        icon.className = 'status-icon';
+
+        if (sunday && !status) {
+            icon.classList.add('weekend');
+            icon.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${STATUS_INFO.weekend.icon}</svg>`;
+            title.textContent = STATUS_INFO.weekend.title;
+            desc.textContent = STATUS_INFO.weekend.desc;
+            document.querySelectorAll('.attendance-btn').forEach(btn => btn.classList.remove('active'));
+        } else if (status) {
+            icon.classList.add(status);
+            icon.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${STATUS_INFO[status].icon}</svg>`;
+            title.textContent = STATUS_INFO[status].title;
+            desc.textContent = STATUS_INFO[status].desc;
+            document.querySelectorAll('.attendance-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.status === status);
+            });
+        } else {
+            icon.classList.add('unmarked');
+            icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+            title.textContent = t('not_marked_title');
+            desc.textContent = t('not_marked_desc');
+            document.querySelectorAll('.attendance-btn').forEach(btn => btn.classList.remove('active'));
+        }
+    }
+
+    $('attendanceGrid').addEventListener('click', e => {
+        const btn = e.target.closest('.attendance-btn');
+        if (!btn) return;
+
+        const status = btn.dataset.status;
+        const today = new Date();
+        const todayMid = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        const dateKey = formatDateKey(todayMid);
+
+        attendanceData[dateKey] = status;
+        saveData();
+
+        document.querySelectorAll('.attendance-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+
+        addActivity(todayMid, status);
+        updateTodayStatus();
+        generateCalendar();
+
+        showToast(`${t('toast_marked_prefix')}${STATUS_INFO[status].title}`, 'success');
+    });
+
+    function openModal(date) {
+        const today = new Date();
+        const todayMid = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+        const dateMid = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        if (dateMid > todayMid) return;
+
+        selectedDate = date;
+        const dateKey = formatDateKey(date);
+        const status = attendanceData[dateKey];
+        const sunday = isSunday(date);
+
+        $('modalDay').textContent = date.getDate();
+        $('modalFullDate').textContent = formatFullDate(date);
+        $('weekendBadge').style.display = sunday ? 'inline-block' : 'none';
+        $('weekendBadge').textContent = STATUS_INFO.weekend.desc;
+        $('modalClear').style.display = status ? 'block' : 'none';
+
+        modalOptions.querySelectorAll('.modal-option').forEach(opt => {
+            opt.classList.remove('selected');
+            opt.disabled = false;
+            if (opt.dataset.status === status) {
+                opt.classList.add('selected');
+                selectedStatus = status;
+            }
+        });
+
+        if (!status) selectedStatus = null;
+
+        modal.classList.add('active');
+    }
+
+    function closeModal() {
+        modal.classList.remove('active');
+        selectedDate = null;
+        selectedStatus = null;
+    }
+
+    $('modalClose').addEventListener('click', closeModal);
+    $('modalCancel').addEventListener('click', closeModal);
+    modal.addEventListener('click', e => e.target === modal && closeModal());
+
+    modalOptions.addEventListener('click', e => {
+        const opt = e.target.closest('.modal-option');
+        if (!opt || opt.disabled) return;
+
+        modalOptions.querySelectorAll('.modal-option').forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+        selectedStatus = opt.dataset.status;
+    });
+
+    $('modalSave').addEventListener('click', () => {
+        if (!selectedDate || !selectedStatus) {
+            showToast(t('toast_select_status'), 'error');
+            return;
+        }
+
+        const dateKey = formatDateKey(selectedDate);
+        attendanceData[dateKey] = selectedStatus;
+        saveData();
+        addActivity(selectedDate, selectedStatus);
+        updateTodayStatus();
+        generateCalendar();
+        closeModal();
+        showToast(`${t('toast_marked_prefix')}${STATUS_INFO[selectedStatus].title}`, 'success');
+    });
+
+    $('modalClear').addEventListener('click', () => {
+        if (!selectedDate) return;
+
+        const dateKey = formatDateKey(selectedDate);
+        delete attendanceData[dateKey];
+        saveData();
+        updateTodayStatus();
+        generateCalendar();
+        closeModal();
+        showToast(t('toast_attendance_cleared_single'), 'success');
+    });
+
+    function openProfileModal(required = false) {
+        profileRequired = required;
+
+        if (required) {
+            $('profileName').value = '';
+            $('profileClass').value = '';
+            $('profileAge').value = '';
+        } else {
+            $('profileName').value = userProfile.name || '';
+            $('profileClass').value = userProfile.className || '';
+            $('profileAge').value = userProfile.age || '';
+            if ($('profileEmail')) $('profileEmail').value = userProfile.email || '';
+        }
+
+        $('profileModalCancel').style.display = required ? 'none' : '';
+        $('profileModalClose').style.display = required ? 'none' : '';
+        profileModal.classList.add('active');
+    }
+
+    function closeProfileModal() {
+        if (profileRequired) return;
+        profileModal.classList.remove('active');
+    }
+
+    $('profileModalClose').addEventListener('click', closeProfileModal);
+    $('profileModalCancel').addEventListener('click', closeProfileModal);
+    profileModal.addEventListener('click', e => {
+        if (e.target === profileModal && !profileRequired) closeProfileModal();
+    });
+
+    $('profileModalSave').addEventListener('click', () => {
+        const name = $('profileName').value.trim();
+        const className = $('profileClass').value.trim();
+        const age = $('profileAge').value.trim();
+
+        if (!name) {
+            showToast("Please enter your name", "error");
+            return;
+        }
+
+        userProfile.name = name;
+        userProfile.className = className;
+        userProfile.age = age;
+
+        saveProfile();
+        updateProfileUI();
+        profileRequired = false;
+        profileModal.classList.remove('active');
+        showToast(t('toast_profile_updated'), 'success');
+    });
+
+    function openSettingsModal() {
+        const currentTheme = document.body.getAttribute('data-theme') || localStorage.getItem('theme') || 'light';
+        const themeRadio = document.querySelector(`input[name="themeOption"][value="${currentTheme}"]`);
+        if (themeRadio) themeRadio.checked = true;
+
+        const langRadio = document.querySelector(`input[name="langOption"][value="${currentLanguage}"]`);
+        if (langRadio) langRadio.checked = true;
+
+        settingsModal.classList.add('active');
+    }
+
+    function closeSettingsModal() {
+        settingsModal.classList.remove('active');
+    }
+
+    $('settingsModalClose').addEventListener('click', closeSettingsModal);
+    $('settingsModalCancel').addEventListener('click', closeSettingsModal);
+    settingsModal.addEventListener('click', e => {
+        if (e.target === settingsModal) closeSettingsModal();
+    });
+
+    $('settingsModalSave').addEventListener('click', () => {
+        const selectedTheme = document.querySelector('input[name="themeOption"]:checked');
+        if (selectedTheme) {
+            setTheme(selectedTheme.value);
+        }
+
+        const selectedLang = document.querySelector('input[name="langOption"]:checked');
+        if (selectedLang) {
+            const langCode = selectedLang.value;
+            setLanguage(langCode);
+            if (auth.currentUser) {
+                db.collection('users').doc(auth.currentUser.uid)
+                    .set({ language: langCode }, { merge: true })
+                    .catch(console.error);
+            }
+        }
+
+        closeSettingsModal();
+        showToast(t('toast_settings_updated'), 'success');
+    });
+
+    $('clearAttendanceBtn').addEventListener('click', () => {
+        if (!confirm(t('confirm_clear_attendance'))) return;
+        attendanceData = {};
+        saveData();
+        generateCalendar();
+        updateTodayStatus();
+        showToast(t('toast_attendance_cleared'), 'success');
+    });
+
+    $('clearActivityBtn').addEventListener('click', () => {
+        if (!confirm(t('confirm_clear_activity'))) return;
+        recentActivity = [];
+        localStorage.removeItem('recentActivity');
+        if (auth.currentUser) {
+            db.collection('users').doc(auth.currentUser.uid)
+                .set({ recentActivity: [] }, { merge: true })
+                .catch(console.error);
+        }
+        renderActivity();
+        showToast(t('toast_activity_cleared'), 'success');
+    });
+
+    function addActivity(date, status) {
+        recentActivity.unshift({
+            date: formatDateKey(date),
+            status,
+            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        });
+        recentActivity = recentActivity.slice(0, 5);
+
+        localStorage.setItem('recentActivity', JSON.stringify(recentActivity));
+
+        if (auth.currentUser) {
+            db.collection('users').doc(auth.currentUser.uid)
+                .set({ recentActivity }, { merge: true })
+                .catch(console.error);
+        }
+
+        renderActivity();
+    }
+
+    function renderActivity() {
+        const list = $('activityList');
+        if (recentActivity.length === 0) {
+            list.innerHTML = `
+                <div class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M8 12h8"/>
+                    </svg>
+                    <p>${t('activity_empty')}</p>
+                </div>
+            `;
+            return;
+        }
+
+        list.innerHTML = recentActivity.map(act => {
+            const date = new Date(act.date);
+            const info = STATUS_INFO[act.status];
+            const monthShort = getMonthShortName(date.getMonth());
+            const atText = t('label_at');
+            return `
+                <div class="info-item">
+                    <div class="info-icon" style="background: var(--${act.status}-bg); color: var(--${act.status});">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px;">
+                            ${info.icon}
+                        </svg>
+                    </div>
+                    <div class="info-content">
+                        <h4>${info.title}</h4>
+                        <p>${monthShort} ${date.getDate()} ${atText} ${act.time}</p>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function showToast(message, type = 'success') {
+        const container = $('toastContainer');
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+
+        const icon = type === 'success'
+            ? '<polyline points="20 6 9 17 4 12"/>'
+            : '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>';
+
+        const titleText = type === 'success' ? t('toast_success_title') : t('toast_error_title');
+
+        toast.innerHTML = `
+            <div class="toast-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${icon}</svg>
+            </div>
+            <div class="toast-content">
+                <div class="toast-title">${titleText}</div>
+                <div class="toast-message">${message}</div>
+            </div>
+            <button class="toast-close">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+            </button>
+        `;
+
+        container.appendChild(toast);
+        toast.querySelector('.toast-close').addEventListener('click', () => removeToast(toast));
+        setTimeout(() => removeToast(toast), 4000);
+    }
+
+    function removeToast(toast) {
+        toast.style.animation = 'toastIn 0.3s ease reverse';
+        setTimeout(() => toast.remove(), 300);
+    }
+
+    function saveData() {
+        localStorage.setItem('attendanceData', JSON.stringify(attendanceData));
+        if (auth.currentUser) {
+            db.collection('users').doc(auth.currentUser.uid)
+                .set({ attendanceData }, { merge: true })
+                .catch(console.error);
+        }
+    }
+
+    async function loadDataForUser(user) {
+        try {
+            const docRef = db.collection('users').doc(user.uid);
+            const snap = await docRef.get();
+
+            if (snap.exists) {
+                const data = snap.data();
+                attendanceData = data.attendanceData || {};
+                recentActivity = data.recentActivity || [];
+                userProfile = {
+                    ...userProfile,
+                    ...(data.profile || {})
+                };
+                currentLanguage = data.language || localStorage.getItem('language') || currentLanguage;
+            } else {
+                const saved = localStorage.getItem('attendanceData');
+                if (saved) attendanceData = JSON.parse(saved);
+
+                const activity = localStorage.getItem('recentActivity');
+                if (activity) recentActivity = JSON.parse(activity);
+
+                const profile = localStorage.getItem('userProfile');
+                if (profile) {
+                    try {
+                        const parsed = JSON.parse(profile);
+                        userProfile = { ...userProfile, ...parsed };
+                    } catch (e) {}
+                }
+                const lang = localStorage.getItem('language');
+                if (lang) currentLanguage = lang;
+            }
+        } catch (err) {
+            console.error('Error loading data from Firestore:', err);
+            const saved = localStorage.getItem('attendanceData');
+            if (saved) attendanceData = JSON.parse(saved);
+            const activity = localStorage.getItem('recentActivity');
+            if (activity) recentActivity = JSON.parse(activity);
+            const profile = localStorage.getItem('userProfile');
+            if (profile) {
+                try {
+                    const parsed = JSON.parse(profile);
+                    userProfile = { ...userProfile, ...parsed };
+                } catch (e) {}
+            }
+            const lang = localStorage.getItem('language');
+            if (lang) currentLanguage = lang;
+        }
+    }
+
+    $('prevMonth').addEventListener('click', () => {
+        currentDate.setMonth(currentDate.getMonth() - 1);
+        generateCalendar();
+    });
+
+    $('nextMonth').addEventListener('click', () => {
+        currentDate.setMonth(currentDate.getMonth() + 1);
+        generateCalendar();
+    });
+
+    $('todayBtn').addEventListener('click', () => {
+        currentDate = new Date();
+        generateCalendar();
+    });
+
+    function init() {
+        initTheme();
+        auth.onAuthStateChanged(async (user) => {
+            if (!user) {
+                window.location.replace('index.html');
+                return;
+            }
+
+            userProfile.email = user.email || '';
+            userProfile.uid = user.uid;
+
+            await loadDataForUser(user);
+            setLanguage(currentLanguage);
+            updateProfileUI();
+            renderActivity();
+            generateCalendar();
+            updateTodayStatus();
+
+            if (!userProfile.name || userProfile.name === 'John Doe') {
+                openProfileModal(true);
+            }
+        });
+    }
+
+    init();
+</script>
+</body>
+</html>
