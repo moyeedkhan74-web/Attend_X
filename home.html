@@ -2600,6 +2600,10 @@
         ctx.fillText(t('attendance_rate_label'), centerX, centerY + 14);
     }
 
+    // CORRECT ATTENDANCE PERCENTAGE:
+    // Only marked working days are counted:
+    // denominator = present + absent + halfday + overtime
+    // numerator   = present + overtime + 0.5 * halfday
     function updateStats() {
         const year = currentDate.getFullYear();
         const month = currentDate.getMonth();
@@ -2608,28 +2612,37 @@
         const todayMid = new Date(today.getFullYear(), today.getMonth(), today.getDate());
 
         let stats = { present: 0, absent: 0, halfday: 0, overtime: 0, holiday: 0, weekend: 0 };
-        let workingDays = 0;
+        let totalMarkedDays = 0; // present + absent + halfday + overtime
 
         for (let day = 1; day <= daysInMonth; day++) {
             const date = new Date(year, month, day);
             const dateMid = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-            if (dateMid > todayMid) continue;
+            if (dateMid > todayMid) continue; // ignore future days
 
             const dateKey = formatDateKey(date);
             const status = attendanceData[dateKey];
             const sunday = isSunday(date);
 
-            if (sunday && !status) {
+            if (sunday) {
                 stats.weekend++;
             }
 
-            if (status && stats[status] !== undefined) {
-                stats[status]++;
-            }
+            if (!status) continue; // unmarked day: not counted at all in percentage
 
-            // Holidays do NOT count as working days
-            if (!sunday && status !== 'holiday') {
-                workingDays++;
+            if (status === 'present') {
+                stats.present++;
+                totalMarkedDays++;
+            } else if (status === 'absent') {
+                stats.absent++;
+                totalMarkedDays++;
+            } else if (status === 'halfday') {
+                stats.halfday++;
+                totalMarkedDays++;
+            } else if (status === 'overtime') {
+                stats.overtime++;
+                totalMarkedDays++;
+            } else if (status === 'holiday') {
+                stats.holiday++;
             }
         }
 
@@ -2640,8 +2653,15 @@
         $('statHoliday').textContent = stats.holiday;
         $('statWeekend').textContent = stats.weekend;
 
-        const effective = stats.present + stats.overtime + (stats.halfday * 0.5);
-        const rate = workingDays > 0 ? Math.round((effective / workingDays) * 100) : 0;
+        const effectiveDays =
+            stats.present +
+            stats.overtime +
+            stats.halfday * 0.5;
+
+        const rate =
+            totalMarkedDays > 0
+                ? Math.round((effectiveDays / totalMarkedDays) * 100)
+                : 0;
 
         $('attendanceRate').textContent = `${rate}%`;
         $('progressFill').style.width = `${rate}%`;
@@ -2660,14 +2680,12 @@
 
         for (let day = 1; day <= daysInMonth; day++) {
             const date = new Date(year, month, day);
-            const dateMid = new Date(date.getFullYear(), date.getMonth(), date.getDate());
             const dateKey = formatDateKey(date);
             const status = attendanceData[dateKey];
 
             if (isSunday(date)) {
                 sundays++;
             } else {
-                // Every non-Sunday is a "working day"
                 workingDays++;
                 if (status === 'holiday') {
                     holidays++;
