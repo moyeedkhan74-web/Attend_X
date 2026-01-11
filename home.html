@@ -1562,7 +1562,7 @@
                             <line x1="12" y1="20" x2="12" y2="4"/>
                             <line x1="6" y1="20" x2="6" y2="14"/>
                         </svg>
-                        <span data-i18n="card_monthly_statistics">Monthly Statistics</span>
+                        <span data-i18n="card_monthly_statistics">Overall Statistics</span>
                     </h2>
                 </div>
                 <div class="card-body">
@@ -2024,7 +2024,7 @@
         en: {
             subtitle: "Track your attendance and manage your schedule efficiently.",
             card_mark_attendance: "Mark Attendance",
-            card_monthly_statistics: "Monthly Statistics",
+            card_monthly_statistics: "Overall Statistics",
             card_attendance_calendar: "Attendance Calendar",
             card_quick_summary: "Quick Summary",
             card_recent_activity: "Recent Activity",
@@ -2103,7 +2103,7 @@
         es: {
             subtitle: "Controla tu asistencia y gestiona tu horario de forma eficiente.",
             card_mark_attendance: "Marcar asistencia",
-            card_monthly_statistics: "Estadísticas mensuales",
+            card_monthly_statistics: "Estadísticas generales",
             card_attendance_calendar: "Calendario de asistencia",
             card_quick_summary: "Resumen rápido",
             card_recent_activity: "Actividad reciente",
@@ -2182,7 +2182,7 @@
         hi: {
             subtitle: "अपनी उपस्थिति ट्रैक करें और अपना शेड्यूल आसानी से मैनेज करें।",
             card_mark_attendance: "हाज़िरी दर्ज करें",
-            card_monthly_statistics: "मासिक आँकड़े",
+            card_monthly_statistics: "कुल उपस्थिति आँकड़े",
             card_attendance_calendar: "हाज़िरी कैलेंडर",
             card_quick_summary: "त्वरित सारांश",
             card_recent_activity: "हाल की गतिविधि",
@@ -2600,34 +2600,27 @@
         ctx.fillText(t('attendance_rate_label'), centerX, centerY + 14);
     }
 
-    // CORRECT ATTENDANCE PERCENTAGE:
-    // Only marked working days are counted:
-    // denominator = present + absent + halfday + overtime
-    // numerator   = present + overtime + 0.5 * halfday
+    // GLOBAL ATTENDANCE PERCENTAGE:
+    // Uses ALL days ever marked by the user (all months, all years)
+    // denominator = present + absent + halfday + overtime (all marked "working" days)
+    // numerator   = present + overtime + 0.5 * halfday    (effective present days)
     function updateStats() {
-        const year = currentDate.getFullYear();
-        const month = currentDate.getMonth();
-        const daysInMonth = new Date(year, month + 1, 0).getDate();
-        const today = new Date();
-        const todayMid = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-
         let stats = { present: 0, absent: 0, halfday: 0, overtime: 0, holiday: 0, weekend: 0 };
         let totalMarkedDays = 0; // present + absent + halfday + overtime
 
-        for (let day = 1; day <= daysInMonth; day++) {
-            const date = new Date(year, month, day);
+        let firstDate = null;
+        let lastDate  = null;
+
+        // Walk through all saved attendance entries (all months, all years)
+        Object.entries(attendanceData).forEach(([dateKey, status]) => {
+            if (!status) return;
+
+            const [y, m, d] = dateKey.split('-').map(Number);
+            const date = new Date(y, m - 1, d);
             const dateMid = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-            if (dateMid > todayMid) continue; // ignore future days
 
-            const dateKey = formatDateKey(date);
-            const status = attendanceData[dateKey];
-            const sunday = isSunday(date);
-
-            if (sunday) {
-                stats.weekend++;
-            }
-
-            if (!status) continue; // unmarked day: not counted at all in percentage
+            if (!firstDate || dateMid < firstDate) firstDate = new Date(dateMid);
+            if (!lastDate  || dateMid > lastDate)  lastDate  = new Date(dateMid);
 
             if (status === 'present') {
                 stats.present++;
@@ -2644,10 +2637,24 @@
             } else if (status === 'holiday') {
                 stats.holiday++;
             }
+        });
+
+        // Count total Sundays (weekends) between first and last marked date
+        if (firstDate && lastDate) {
+            const today = new Date();
+            const todayMid = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+            // Do not go beyond "today" even if data somehow has a future date
+            const endDate = lastDate > todayMid ? todayMid : lastDate;
+
+            for (let d = new Date(firstDate.getFullYear(), firstDate.getMonth(), firstDate.getDate());
+                 d <= endDate;
+                 d.setDate(d.getDate() + 1)) {
+                if (isSunday(d)) stats.weekend++;
+            }
         }
 
         $('statPresent').textContent = stats.present;
-        $('statAbsent').textContent = stats.absent;
+        $('statAbsent').textContent  = stats.absent;
         $('statHalfday').textContent = stats.halfday;
         $('statOvertime').textContent = stats.overtime;
         $('statHoliday').textContent = stats.holiday;
